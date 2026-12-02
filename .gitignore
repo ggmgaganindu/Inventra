@@ -1,0 +1,33 @@
+# Java and Spring Boot
+target/
+*.class
+*.jar
+*.war
+
+# Frontend
+node_modules/
+dist/
+build/
+coverage/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+*.pem
+*.key
+
+# Logs
+*.log
+logs/
+
+# Operating system
+.DS_Store
+Thumbs.db
