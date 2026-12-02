@@ -1,2 +1,2 @@
-# Retail110
-PUSL2109 Advanced Software Engineering — Retail management and waste reduction system using Java Spring Boot microservices.
+Inventra 
+A smart retail store management and waste reduction system developed using Java, Spring Boot, microservices, React and MySQL for the PUSL2109 Advanced Software Engineering group project.
