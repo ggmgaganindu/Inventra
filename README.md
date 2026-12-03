@@ -1,26 +1,40 @@
-# Inventra
+# INVENTRA — Microservices Inventory & Sales Management System
 
-Smart Retail Inventory and Store Management System.
+INVENTRA is a Spring Cloud microservices platform featuring centralized service discovery, API Gateway routing, global CORS, and JWT authentication.
 
-## Project Overview
+## Architecture & Modules
 
-Inventra is a university group software development project designed to improve retail store operations through inventory management, sales processing, supplier management, stock optimization and business analytics.
+| Module | Service ID | Port | Description |
+| :--- | :--- | :--- | :--- |
+| `discovery-server` | `discovery-server` | `8761` | Netflix Eureka Service Registry |
+| `gateway-service` | `gateway-service` | `8080` | Spring Cloud API Gateway (WebFlux + CORS + JWT Filter) |
+| `services/auth-user-service` | `AUTH-USER-SERVICE` | — | Authentication, JWT issuance & employee management |
+| `services/inventory-service` | `INVENTORY-SERVICE` | — | Product & stock management |
+| `services/sales-service` | `SALES-SERVICE` | — | POS & sales transactions |
+| `services/procurement-analytics-service` | `PROCUREMENT-ANALYTICS-SERVICE` | — | Procurement & analytics |
+| `frontend` | — | `5500` | Web client (Live Server) |
 
-## Team Members
+## API Gateway Routes (`http://localhost:8080`)
 
-| Member | University ID | GitHub Username | Responsibility |
-|---|---|---|---|
-| M01 | 27107671 | ggmgaganindu | Project Leader & API Gateway |
-| M02 | 27106085 | ishikaheshandesilva | Inventory Service |
-| M03 | TBD | TBD | Sales Service |
-| M04 | TBD | TBD | Supplier Service |
-| M05 | TBD | TBD | Optimization Service |
-| M06 | TBD | TBD | Management Frontend |
-| M07 | TBD | TBD | POS & Analytics Frontend |
+| Route ID | Target Service | Path Predicates | Auth Required |
+| :--- | :--- | :--- | :--- |
+| `auth-route` | `lb://AUTH-USER-SERVICE` | `/api/auth/**`, `/api/employees/**` | Public for `/api/auth/login` & `/api/auth/register`; JWT for others |
+| `inventory-route` | `lb://INVENTORY-SERVICE` | `/api/inventory/**` | JWT (`Authorization: Bearer <token>`) |
+| `sales-route` | `lb://SALES-SERVICE` | `/api/sales/**` | JWT (`Authorization: Bearer <token>`) |
+| `procurement-route` | `lb://PROCUREMENT-ANALYTICS-SERVICE` | `/api/procurement/**` | JWT (`Authorization: Bearer <token>`) |
 
-## Proposed Technology Stack
+## Prerequisites
 
-- Java
+- **Java 17** (or compatible JDK with Java 17 target)
+- **Maven** (or the included `./mvnw` wrapper)
+- **MySQL** (for backend services)
+
+## Running Locally
+
+1. **Start the Eureka Discovery Server first:**
+   ```bash
+   cd discovery-server
+   ./mvnw spring-boot:run
 - Spring Boot
 - Spring Cloud Gateway
 - React
