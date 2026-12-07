@@ -1,0 +1,131 @@
+{
+  "info": {
+    "name": "Inventra - Sales & Customer Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8083"
+    }
+  ],
+  "item": [
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Get All Customers",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/1"
+          }
+        },
+        {
+          "name": "Get Customer by Phone",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/customers/phone/0771234567"
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Nimal Perera\",\"email\":\"nimal@example.com\",\"phone\":\"0771234567\",\"loyaltyPoints\":120}"
+            },
+            "url": "{{baseUrl}}/api/customers"
+          }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Nimal Perera\",\"email\":\"nimal.updated@example.com\",\"phone\":\"0771234567\",\"loyaltyPoints\":200}"
+            },
+            "url": "{{baseUrl}}/api/customers/1"
+          }
+        },
+        {
+          "name": "Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/customers/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "Get All Sales",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sales"
+          }
+        },
+        {
+          "name": "Get Sale by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sales/1"
+          }
+        },
+        {
+          "name": "Get Sales by Customer ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sales/customer/1"
+          }
+        },
+        {
+          "name": "Get Sales Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sales/summary"
+          }
+        },
+        {
+          "name": "Create Sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customerId\":1,\"paymentMethod\":\"CARD\",\"redeemPoints\":true,\"items\":[{\"productId\":101,\"productName\":\"Wireless Mouse\",\"quantity\":2,\"unitPrice\":2500.0}]}"
+            },
+            "url": "{{baseUrl}}/api/sales"
+          }
+        }
+      ]
+    }
+  ]
+}
