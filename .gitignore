@@ -1,18 +1,33 @@
-﻿# Compiled Java & Maven build outputs
+# Java and Spring Boot
 target/
+*.class
 *.jar
 *.war
-*.class
 
-# IntelliJ IDEA local workspace files (prevents constant merge conflicts)
+# Frontend
+node_modules/
+dist/
+build/
+coverage/
+
+# IDE
 .idea/
 *.iml
-*.iws
-*.ipr
-out/
+.vscode/
 
-# OS & Environment secrets
+# Environment and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+*.pem
+*.key
+
+# Logs
+*.log
+logs/
+
+# Operating system
 .DS_Store
 Thumbs.db
-.env
-application-local.yml
