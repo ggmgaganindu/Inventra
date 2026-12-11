@@ -1,0 +1,13 @@
+﻿# Default reviewer for every Pull Request
+* @ggmgaganindu
+
+# Service & Module Ownership
+/discovery-server/               @ggmgaganindu
+/gateway-service/                @ggmgaganindu
+/services/auth-user-service/     @ishikaheshandesilva
+/services/inventory-service/     @senuradesilva
+/services/sales-service/         @OnLy-DaHaM
+/services/procurement-analytics-service/ @itzztharu
+/frontend/                       @charya27
+/tests/                          @vimansa890-cloud
+/docs/                           @vimansa890-cloud

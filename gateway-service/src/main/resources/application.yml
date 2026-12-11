@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: auth-route
+              uri: lb://AUTH-USER-SERVICE
+              predicates:
+                - Path=/api/auth/**, /api/employees/**
+            - id: inventory-route
+              uri: lb://INVENTORY-SERVICE
+              predicates:
+                - Path=/api/inventory/**
+            - id: sales-route
+              uri: lb://SALES-SERVICE
+              predicates:
+                - Path=/api/sales/**
+            - id: procurement-route
+              uri: lb://PROCUREMENT-ANALYTICS-SERVICE
+              predicates:
+                - Path=/api/procurement/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+jwt:
+  secret: inventra-super-secret-jwt-key-2026-must-be-32-chars
