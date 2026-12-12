@@ -38,7 +38,7 @@ public class CustomerService {
 
     public Customer updateCustomer(Long id, Customer updated) {
         Customer existing = getCustomerById(id);
-        existing.setName(updated.getName());
+        existing.setFullName(updated.getFullName());
         existing.setEmail(updated.getEmail());
         existing.setPhone(updated.getPhone());
         if (updated.getLoyaltyPoints() != null) {
@@ -48,6 +48,7 @@ public class CustomerService {
     }
 
     public void deleteCustomer(Long id) {
-        customerRepository.deleteById(id);
+        Customer existing = getCustomerById(id);
+        customerRepository.delete(existing);
     }
 }

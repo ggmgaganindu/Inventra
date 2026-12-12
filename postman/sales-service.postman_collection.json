@@ -17,21 +17,28 @@
           "name": "Get All Customers",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/customers"
+            "url": "{{baseUrl}}/api/sales/customers"
           }
         },
         {
           "name": "Get Customer by ID",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/customers/1"
+            "url": "{{baseUrl}}/api/sales/customers/1"
           }
         },
         {
-          "name": "Get Customer by Phone",
+          "name": "Search Customer by Phone",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/customers/phone/0771234567"
+            "url": "{{baseUrl}}/api/sales/customers/search?phone=0771234567"
+          }
+        },
+        {
+          "name": "Get Customer Sales History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sales/customers/1/sales"
           }
         },
         {
@@ -46,9 +53,9 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"name\":\"Nimal Perera\",\"email\":\"nimal@example.com\",\"phone\":\"0771234567\",\"loyaltyPoints\":120}"
+              "raw": "{\"fullName\":\"Nimal Perera\",\"email\":\"nimal@example.com\",\"phone\":\"0771234567\",\"loyaltyPoints\":120}"
             },
-            "url": "{{baseUrl}}/api/customers"
+            "url": "{{baseUrl}}/api/sales/customers"
           }
         },
         {
@@ -63,16 +70,16 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"name\":\"Nimal Perera\",\"email\":\"nimal.updated@example.com\",\"phone\":\"0771234567\",\"loyaltyPoints\":200}"
+              "raw": "{\"fullName\":\"Nimal Perera\",\"email\":\"nimal.updated@example.com\",\"phone\":\"0771234567\",\"loyaltyPoints\":200}"
             },
-            "url": "{{baseUrl}}/api/customers/1"
+            "url": "{{baseUrl}}/api/sales/customers/1"
           }
         },
         {
           "name": "Delete Customer",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/customers/1"
+            "url": "{{baseUrl}}/api/sales/customers/1"
           }
         }
       ]
@@ -92,6 +99,13 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/sales/1"
+          }
+        },
+        {
+          "name": "Get Sale Receipt",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sales/1/receipt"
           }
         },
         {

@@ -1,28 +1,34 @@
 package com.inventra.sales.service;
 
+import com.inventra.sales.client.InsufficientStockException;
+import com.inventra.sales.client.InventoryClient;
 import com.inventra.sales.model.Customer;
 import com.inventra.sales.model.Sale;
 import com.inventra.sales.model.SaleItem;
 import com.inventra.sales.repository.CustomerRepository;
 import com.inventra.sales.repository.SaleRepository;
+import com.inventra.sales.strategy.DiscountStrategy;
+import com.inventra.sales.strategy.LoyaltyCustomerDiscountStrategy;
+import com.inventra.sales.strategy.NoDiscountStrategy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class SaleService {
 
     private final SaleRepository saleRepository;
     private final CustomerRepository customerRepository;
+    private final InventoryClient inventoryClient;
 
-    public SaleService(SaleRepository saleRepository, CustomerRepository customerRepository) {
+    public SaleService(SaleRepository saleRepository,
+                       CustomerRepository customerRepository,
+                       InventoryClient inventoryClient) {
         this.saleRepository = saleRepository;
         this.customerRepository = customerRepository;
+        this.inventoryClient = inventoryClient;
     }
 
     public List<Sale> getAllSales() {
@@ -31,7 +37,7 @@ public class SaleService {
 
     public Sale getSaleById(Long id) {
         return saleRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Sale not found with id: " + id));
+                .orElseThrow(() -> new NoSuchElementException("Sale not found with id: " + id));
     }
 
     public List<Sale> getSalesByCustomerId(Long customerId) {
@@ -45,20 +51,47 @@ public class SaleService {
         return summary;
     }
 
+    public Map<String, Object> getSaleReceipt(Long saleId) {
+        Sale sale = getSaleById(saleId);
+        Map<String, Object> receipt = new LinkedHashMap<>();
+        receipt.put("receiptNumber", "INV-SALE-" + sale.getId());
+        receipt.put("saleId", sale.getId());
+        receipt.put("saleDate", sale.getSaleDate());
+        receipt.put("customerName", sale.getCustomer() != null ? sale.getCustomer().getFullName() : "Walk-in Customer");
+        receipt.put("customerPhone", sale.getCustomer() != null ? sale.getCustomer().getPhone() : "N/A");
+        receipt.put("paymentMethod", sale.getPaymentMethod());
+        receipt.put("items", sale.getItems());
+        receipt.put("subtotal", sale.getSubtotal());
+        receipt.put("discountAmount", sale.getDiscountAmount());
+        receipt.put("totalAmount", sale.getTotalAmount());
+        receipt.put("remainingLoyaltyPoints", sale.getCustomer() != null ? sale.getCustomer().getLoyaltyPoints() : 0);
+        return receipt;
+    }
+
+    public DiscountStrategy resolveDiscountStrategy(Customer customer, Boolean redeemPoints) {
+        if (customer != null
+                && customer.getLoyaltyPoints() != null
+                && customer.getLoyaltyPoints() >= 100
+                && !Boolean.FALSE.equals(redeemPoints)) {
+            return new LoyaltyCustomerDiscountStrategy();
+        }
+        return new NoDiscountStrategy();
+    }
+
     @Transactional
     public Sale createSale(SaleRequest request) {
-        if (request.getItems() == null || request.getItems().isEmpty()) {
-            throw new RuntimeException("Sale must contain at least one item");
+        if (request == null || request.getItems() == null || request.getItems().isEmpty()) {
+            throw new IllegalArgumentException("Sale must contain at least one item");
         }
 
         Sale sale = new Sale();
-        sale.setPaymentMethod(request.getPaymentMethod() != null ? request.getPaymentMethod() : "CASH");
         sale.setSaleDate(LocalDateTime.now());
+        sale.setPaymentMethod(request.getPaymentMethod() != null ? request.getPaymentMethod() : "CASH");
 
         Customer customer = null;
         if (request.getCustomerId() != null) {
             customer = customerRepository.findById(request.getCustomerId())
-                    .orElseThrow(() -> new RuntimeException("Customer not found with id: " + request.getCustomerId()));
+                    .orElseThrow(() -> new IllegalArgumentException("Customer not found with id: " + request.getCustomerId()));
             sale.setCustomer(customer);
         }
 
@@ -66,15 +99,35 @@ public class SaleService {
         List<SaleItem> saleItems = new ArrayList<>();
 
         for (SaleItemRequest itemReq : request.getItems()) {
-            double itemSubtotal = itemReq.getUnitPrice() * itemReq.getQuantity();
+            if (itemReq.getProductId() == null || itemReq.getQuantity() == null || itemReq.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Each sale item must have a valid productId and positive quantity");
+            }
+
+            InventoryClient.ProductInfo productInfo = inventoryClient.getProduct(itemReq.getProductId());
+            if (productInfo != null && productInfo.stock() != null && productInfo.stock() < itemReq.getQuantity()) {
+                throw new InsufficientStockException("Insufficient stock for product ID: " + itemReq.getProductId());
+            }
+
+            // Deduct stock synchronously via INVENTORY-SERVICE (throws InsufficientStockException on 400 -> triggers rollback)
+            inventoryClient.adjustStock(itemReq.getProductId(), -itemReq.getQuantity());
+
+            double resolvedUnitPrice = itemReq.getUnitPrice() != null
+                    ? itemReq.getUnitPrice()
+                    : (productInfo != null && productInfo.price() != null ? productInfo.price() : 0.0);
+
+            String resolvedProductName = (itemReq.getProductName() != null && !itemReq.getProductName().isBlank())
+                    ? itemReq.getProductName()
+                    : (productInfo != null && productInfo.name() != null ? productInfo.name() : "Product #" + itemReq.getProductId());
+
+            double itemSubtotal = resolvedUnitPrice * itemReq.getQuantity();
             subtotal += itemSubtotal;
 
             SaleItem item = new SaleItem();
             item.setSale(sale);
             item.setProductId(itemReq.getProductId());
-            item.setProductName(itemReq.getProductName());
+            item.setProductName(resolvedProductName);
             item.setQuantity(itemReq.getQuantity());
-            item.setUnitPrice(itemReq.getUnitPrice());
+            item.setUnitPrice(resolvedUnitPrice);
             item.setSubtotal(Math.round(itemSubtotal * 100.0) / 100.0);
             saleItems.add(item);
         }
@@ -83,10 +136,12 @@ public class SaleService {
         sale.setItems(saleItems);
         sale.setSubtotal(subtotal);
 
-        double discountAmount = 0.0;
-        if (customer != null && customer.getLoyaltyPoints() >= 100 && !Boolean.FALSE.equals(request.getRedeemPoints())) {
-            discountAmount = Math.round(subtotal * 0.05 * 100.0) / 100.0;
-            customer.setLoyaltyPoints(customer.getLoyaltyPoints() - 100);
+        DiscountStrategy discountStrategy = resolveDiscountStrategy(customer, request.getRedeemPoints());
+        double discountAmount = discountStrategy.calculateDiscount(subtotal, customer);
+        int deductedPoints = discountStrategy.getPointsToDeduct(customer);
+
+        if (customer != null && deductedPoints > 0) {
+            customer.setLoyaltyPoints(customer.getLoyaltyPoints() - deductedPoints);
         }
 
         double totalAmount = Math.round((subtotal - discountAmount) * 100.0) / 100.0;
@@ -180,5 +235,3 @@ public class SaleService {
         }
     }
 }
-
-

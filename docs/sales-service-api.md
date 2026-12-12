@@ -4,16 +4,17 @@
 - **Database:** `inventra_sales_db` (MySQL)
 - **Service Name (Eureka):** `SALES-SERVICE`
 
-## Customer Endpoints (`/api/customers`)
+## Customer Endpoints (`/api/sales/customers`)
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/customers` | Retrieve all customers |
-| `GET` | `/api/customers/{id}` | Retrieve a customer by ID |
-| `GET` | `/api/customers/phone/{phone}` | Retrieve a customer by phone number |
-| `POST` | `/api/customers` | Create a new customer |
-| `PUT` | `/api/customers/{id}` | Update an existing customer |
-| `DELETE` | `/api/customers/{id}` | Delete a customer |
+| `GET` | `/api/sales/customers` | Retrieve all customers |
+| `GET` | `/api/sales/customers/{id}` | Retrieve a customer by ID |
+| `GET` | `/api/sales/customers/search?phone={phone}` | Search a customer by phone number |
+| `GET` | `/api/sales/customers/{id}/sales` | Retrieve purchase history for a customer |
+| `POST` | `/api/sales/customers` | Create a new customer (`fullName`, `phone`, `email`, `loyaltyPoints`) |
+| `PUT` | `/api/sales/customers/{id}` | Update an existing customer |
+| `DELETE` | `/api/sales/customers/{id}` | Delete a customer |
 
 ## Sales Endpoints (`/api/sales`)
 
@@ -21,10 +22,7 @@
 | :--- | :--- | :--- |
 | `GET` | `/api/sales` | Retrieve all sales |
 | `GET` | `/api/sales/{id}` | Retrieve a sale by ID |
+| `GET` | `/api/sales/{id}/receipt` | Retrieve formatted POS receipt for a sale |
 | `GET` | `/api/sales/customer/{customerId}` | Retrieve all sales for a customer |
 | `GET` | `/api/sales/summary` | Get total sales count and revenue summary |
-| `POST` | `/api/sales` | Create a new sale transaction |
-
-### Loyalty & Discount Rules
-- Customers with **100 or more loyalty points** automatically receive a **5% discount** (unless `"redeemPoints": false`), deducting **100 points**.
-- Customers earn **1 loyalty point per 10.00** spent on the final `totalAmount`.
+| `POST` | `/api/sales` | Create a transactional POS sale (deducts stock via `INVENTORY-SERVICE`) |
