@@ -1,6 +1,9 @@
 server:
   port: 8081
 
+jwt:
+  secret: ${JWT_SECRET:inventra-super-secret-jwt-key-2026-must-be-32-chars}
+
 spring:
   application:
     name: AUTH-USER-SERVICE
