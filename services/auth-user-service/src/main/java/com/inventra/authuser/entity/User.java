@@ -62,4 +62,12 @@ public class User extends BaseEntity {
     public Role getRole() {
         return role;
     }
+
+    public void changeRole(Role role) {
+        this.role = role;
+    }
+
+    public void changeActiveStatus(boolean active) {
+        this.isActive = active;
+    }
 }
