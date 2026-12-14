@@ -33,6 +33,9 @@ class ProductController {
     @GetMapping
     List<Product> list() { return products.findAll(); }
 
+    @GetMapping("/low-stock")
+    List<Product> lowStock() { return products.findLowStockProducts(); }
+
     @GetMapping("/{id}")
     Product get(@PathVariable Long id) {
         return products.findById(id).orElseThrow(() -> new ResponseStatusException(NOT_FOUND));

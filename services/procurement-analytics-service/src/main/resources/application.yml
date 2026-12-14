@@ -9,7 +9,7 @@ spring:
   datasource:
     url: ${PROCUREMENT_DB_URL:jdbc:mysql://localhost:3306/inventra_procurement_db?createDatabaseIfNotExist=true}
     username: ${DB_USER:root}
-    password: ${DB_PASS:root}
+    password: ${DB_PASS:}
   jpa:
     open-in-view: false
     hibernate:

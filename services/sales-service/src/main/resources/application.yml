@@ -3,11 +3,11 @@ server:
 
 spring:
   application:
-    name: SALES-SERVICE
+    name: sales-service
   datasource:
-    url: jdbc:mysql://localhost:3306/inventra_sales_db
+    url: jdbc:mysql://localhost:3306/inventra_sales_db?createDatabaseIfNotExist=true
     username: root
-    password: root1234
+    password:
   jpa:
     hibernate:
       ddl-auto: update

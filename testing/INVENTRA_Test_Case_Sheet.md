@@ -1,19 +1,32 @@
-# INVENTRA Test Case Sheet
-## Scope and setup
-Run requests through the local API Gateway at `http://localhost:8080`. Start Eureka (`8761`), the API Gateway (`8080`), and the required backend services (`auth-user-service` on `8081`, `inventory-service` on `8082`, `sales-service` on `8083`, `procurement-analytics-service` on `8084`) with their MySQL databases initialized. Select `INVENTRA Local` in Postman and log in via `POST /api/auth/login` before running authenticated cases.
-Note: POS stock-deduction cases (`POS-001`, `POS-002`) validate end-to-end integration between `sales-service` and `inventory-service` once the Feign/REST stock deduction call is wired in `sales-service`. For role checks, use an account with the stated role and an endpoint restricted to the other role.
-## Test cases
-| ID | Area | Priority | Preconditions / data | Steps | Expected result |
-|---|---|---:|---|---|---|
-| AUTH-001 | Authentication - missing token | High | Gateway is running; no `jwt_token` is set. | Send `GET /api/inventory/products` without an `Authorization` header. | Response is `401 Unauthorized`; protected data is not returned. |
-| AUTH-002 | Authentication - invalid or expired token | High | Gateway is running; use a malformed or expired JWT. | Send `GET /api/inventory/products` with `Authorization: Bearer <invalid-token>`. | Response is `401 Unauthorized`; request is rejected. |
-| AUTH-003 | Authorization - insufficient role | High | Have a valid `ROLE_STAFF` token and an endpoint requiring `ROLE_ADMIN` (for example an admin-only employee operation). | Send the request with the staff token. | Response is `403 Forbidden`; no privileged operation is performed. |
-| AUTH-004 | Authorization - allowed role | Medium | Have a valid token with the role required by the endpoint. | Send the protected request with the valid token. | Request succeeds with the documented success status and permitted response. |
-| INV-001 | Inventory - create | High | Authorized inventory user; valid `categoryId` exists; unique SKU `TEST-001`. | `POST /api/inventory/products` with `sku`, `productName`, `categoryId`, `costPrice`, `sellingPrice`, `stockQuantity: 12`, `reorderLevel: 5`, and a future `expiryDate`. | Response is `201 Created`; created product data and identifier are returned. |
-| INV-002 | Inventory - read | High | Product from INV-001 exists. | `GET /api/inventory/products/{id}`. | Response is `200 OK`; returned product matches the created product. |
-| INV-003 | Inventory - update | High | Product from INV-001 exists. | `PUT /api/inventory/products/{id}` changing its `productName` or `sellingPrice`. | Response is `200 OK`; subsequent read returns the updated value. |
-| INV-004 | Inventory - delete | Medium | Product from INV-001 exists and is not needed by another case. | `DELETE /api/inventory/products/{id}`, then read it again. | Delete returns `204 No Content`; subsequent read returns `404 Not Found`. |
-| ALERT-001 | Low-stock alert | High | Create one product at or below its `reorderLevel` and one product above it. | `GET /api/inventory/products/low-stock`. | Response is `200 OK`; the below-threshold product appears and the above-threshold product does not. |
-| ALERT-002 | Expiry alert | High | Create products expiring inside (`0`–`7` days) and outside (`> 7` days) the alert window. | `GET /api/inventory/products/expiring-soon`. | Response is `200 OK`; products inside the 7-day window appear, while products outside it do not. |
-| POS-001 | Sale stock deduction | Critical | Product has stock `12`; valid token; product is available for sale. | Create a sale for quantity `3` via `POST /api/sales`; read the product stock afterward. | Sale returns `201 Created`; stock changes from `12` to `9` exactly once and the sale records quantity `3`. |
-| POS-002 | Oversell rollback | Critical | After POS-001, product stock is `9`; capture sale count/summary and stock before the attempt. | Attempt a sale for quantity `10`; read stock and sale count afterward. | Request returns `400 Bad Request`; stock remains `9`, and no sale or partial sale items are persisted. |reated`; stock changes from `12` to `9` exactly once and the sale records quantity `3`. |
+# INVENTRA Wave 2 Test Case Sheet
+
+## Setup
+
+Run through `http://localhost:8080`. Start Eureka (`8761`), gateway (`8080`), auth (`8081`), inventory (`8082`), sales (`8083`), and procurement (`8084`) with their local MySQL databases. Sign in with `admin@inventra.com` / `Admin@123`; send `Authorization: Bearer <token>` on protected calls. Create a category and product before product dependent cases. Set each **Status** to `Pass` or `Fail` during final execution and record evidence in Notes.
+
+## Cases
+
+| ID | Area | Priority | Endpoint / method | Preconditions and request | Expected result | Status | Notes |
+|---|---|---:|---|---|---|---|---|
+| AUTH-001 | Auth login | High | `POST /api/auth/login` | `{"email":"admin@inventra.com","password":"Admin@123"}` | `200`; JSON contains a signed `token` and token metadata. | Not run | |
+| AUTH-002 | Auth register | High | `POST /api/auth/register` | Unique email, password length 8+, `fullName`; e.g. `{"email":"staff@example.com","password":"ChangeMe123!","fullName":"Staff User"}` | `201`; staff account created and JWT returned. | Not run | |
+| AUTH-003 | Missing token | High | `GET /api/inventory/products` | No Authorization header. | `401`; protected data is not returned. | Not run | |
+| AUTH-004 | Invalid token | High | `GET /api/inventory/products` | `Authorization: Bearer invalid-token` | `401`; request rejected. | Not run | |
+| INV-001 | Create category | High | `POST /api/inventory/categories` | `{"name":"Test category","description":"QA"}` | `201`; category and ID returned. | Not run | |
+| INV-002 | Create product | High | `POST /api/inventory/products` | Existing category ID; unique SKU. `{"sku":"TEST-001","productName":"Test product","categoryId":1,"costPrice":6.50,"sellingPrice":10.00,"stockQuantity":12,"reorderLevel":5,"expiryDate":"2027-12-31"}` | `201`; created product and ID returned. | Not run | |
+| INV-003 | Read product | High | `GET /api/inventory/products/{id}` | Product from INV-002. | `200`; product fields match creation. | Not run | |
+| INV-004 | Update product | Medium | `PUT /api/inventory/products/{id}` | Same product DTO as create, with a changed name or price. | `200`; updated values returned. | Not run | |
+| INV-005 | List products | High | `GET /api/inventory/products` | Valid token. | `200`; product array. | Not run | |
+| INV-006 | List categories | Medium | `GET /api/inventory/categories` | Valid token. | `200`; category array. | Not run | |
+| ALERT-001 | Low-stock alert | High | `GET /api/inventory/products/low-stock` | Create product at/below reorder level and one above. | `200`; only products at/below threshold appear. | Not run | |
+| ALERT-002 | Expiry alert | High | `GET /api/inventory/products/expiring-soon` | Products expiring within and beyond 7 days. | `200`; only products in the next 7 days appear. | Not run | |
+| POS-001 | Create sale | Critical | `POST /api/sales` | `{"paymentMethod":"CASH","items":[{"productId":1,"productName":"Test product","quantity":3,"unitPrice":10.00}]}` | `201`; sale with item, subtotal, and total returned. | Not run | |
+| POS-002 | List sales | High | `GET /api/sales` | Valid token. | `200`; sales array. | Not run | |
+| PROC-001 | Create supplier | High | `POST /api/procurement/suppliers` | `{"supplierName":"Example Supplies","contactPerson":"Alex Example","phone":"555-0100","email":"supplier@example.com"}` | `201`; supplier response with ID. | Not run | |
+| PROC-002 | List suppliers | Medium | `GET /api/procurement/suppliers` | Valid token. | `200`; supplier array. | Not run | |
+| PROC-003 | Create purchase | High | `POST /api/procurement/purchases` | `{"supplierId":1,"purchaseDate":"2026-12-15","items":[{"productId":1,"quantity":4,"unitCost":6.50}]}` | `201` for received purchase or `202` while pending; DTO includes status and items. | Not run | |
+| PROC-004 | List purchases | Medium | `GET /api/procurement/purchases` | Valid token. | `200`; purchase array. | Not run | |
+| RPT-001 | Dashboard summary | Medium | `GET /api/procurement/reports/dashboard-summary` | Valid token. | `200`; revenue, salesCount, lowStockCount, totalProducts. | Not run | |
+| RPT-002 | Inventory valuation | Medium | `GET /api/procurement/reports/inventory-valuation` | Valid token. | `200`; product and inventory value totals. | Not run | |
+| RPT-003 | Profit margin | Medium | `GET /api/procurement/reports/profit-margin` | Valid token; optional `from` and `to` ISO dates. | `200`; revenue, costs, gross profit, margin, opportunities. | Not run | |
+| RPT-004 | Daily sales | Medium | `GET /api/procurement/reports/daily-sales` | Valid token; optional `date` or `from` and `to`. | `200`; daily sales totals and rows. | Not run | |
