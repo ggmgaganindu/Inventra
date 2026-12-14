@@ -7,7 +7,7 @@ spring:
     deserialization:
       accept-float-as-int: false
   datasource:
-    url: ${PROCUREMENT_DB_URL:jdbc:mysql://localhost:3306/inventra_procurement_db}
+    url: ${PROCUREMENT_DB_URL:jdbc:mysql://localhost:3306/inventra_procurement_db?createDatabaseIfNotExist=true}
     username: ${DB_USER:root}
     password: ${DB_PASS:root}
   jpa:
