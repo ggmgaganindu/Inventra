@@ -1,0 +1,30 @@
+server:
+  port: ${PROCUREMENT_PORT:8084}
+spring:
+  application:
+    name: procurement-analytics-service
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  datasource:
+    url: ${PROCUREMENT_DB_URL:jdbc:mysql://localhost:3306/inventra_procurement_db?createDatabaseIfNotExist=true}
+    username: ${DB_USER:root}
+    password: ${DB_PASS:root}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  cloud:
+    loadbalancer:
+      retry:
+        enabled: false
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+inventra:
+  services:
+    inventory-id: ${INVENTORY_SERVICE_ID:INVENTORY-SERVICE}
+    sales-id: ${SALES_SERVICE_ID:SALES-SERVICE}
+    inventory-url: ${INVENTORY_SERVICE_URL:}
+    sales-url: ${SALES_SERVICE_URL:}
