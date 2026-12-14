@@ -22,7 +22,7 @@ public class InventoryService {
         if (result < 0) throw new InsufficientStockException();
         if (result > Integer.MAX_VALUE) throw new ResponseStatusException(BAD_REQUEST);
         product.stockQuantity = (int) result;
-        if (result <= product.reorderLevel) {
+        if (delta < 0 && result <= product.reorderLevel) {
             Notification alert = new Notification();
             alert.productId = id;
             alert.alertType = "LOW_STOCK";
