@@ -48,6 +48,10 @@ class ProductController {
         LocalDate today = LocalDate.now();
         return products.findByExpiryDateBetweenOrderByExpiryDateAsc(today, today.plusDays(7));
     }
+    @GetMapping("/low-stock")
+    List<Product> lowStock() {
+        return products.findLowStock();
+    }
 
     @PostMapping @ResponseStatus(CREATED)
     Product create(@Valid @RequestBody Input input) { return save(new Product(), input); }
