@@ -24,7 +24,7 @@ spring:
             - id: sales-route
               uri: lb://SALES-SERVICE
               predicates:
-                - Path=/api/sales/**
+                - Path=/api/sales/**,/api/customers/**
             - id: procurement-route
               uri: lb://PROCUREMENT-ANALYTICS-SERVICE
               predicates:
