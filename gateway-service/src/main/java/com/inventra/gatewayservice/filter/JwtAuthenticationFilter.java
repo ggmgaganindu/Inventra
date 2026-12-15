@@ -28,8 +28,7 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
         // Allow CORS preflight requests and public auth endpoints
         if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS
-                || path.equals("/api/auth/login")
-                || path.equals("/api/auth/register")) {
+                || path.startsWith("/api/auth/")) {
             return chain.filter(exchange);
         }
 

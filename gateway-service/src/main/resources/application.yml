@@ -12,7 +12,11 @@ spring:
             - id: auth-route
               uri: lb://AUTH-USER-SERVICE
               predicates:
-                - Path=/api/auth/**, /api/employees/**
+                - Path=/api/auth/**
+            - id: employees-route
+              uri: lb://AUTH-USER-SERVICE
+              predicates:
+                - Path=/api/employees/**
             - id: inventory-route
               uri: lb://INVENTORY-SERVICE
               predicates:
