@@ -3,7 +3,7 @@ package com.inventra.authuser.repository;
 import com.inventra.authuser.entity.User;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
+
 
 import java.util.List;
 import java.util.Optional;
